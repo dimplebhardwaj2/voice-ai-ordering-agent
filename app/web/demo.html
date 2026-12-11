@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voice AI Ordering Agent — mock mode demo</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #14181f;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --accent: #b4451f;
+    --accent-soft: #fdf1ec;
+    --agent: #eef2f7;
+    --caller: #e8f3ec;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a;
+      --panel: #191d24;
+      --ink: #e8eaee;
+      --muted: #98a2b3;
+      --line: #2a3038;
+      --accent: #ff8a5c;
+      --accent-soft: #2a1d17;
+      --agent: #22272f;
+      --caller: #1d2a22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; }
+  .badge {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .spacer { flex: 1; }
+  button {
+    font: inherit; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { opacity: .9; color: #fff; }
+  main { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(280px,1fr); gap: 16px; padding: 16px; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  section h2 {
+    margin: 0; padding: 12px 14px; font-size: 12px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line);
+  }
+  #log { padding: 14px; height: 52vh; min-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .turn { max-width: 82%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; }
+  .turn.agent { background: var(--agent); border-bottom-left-radius: 3px; align-self: flex-start; }
+  .turn.caller { background: var(--caller); border-bottom-right-radius: 3px; align-self: flex-end; }
+  .turn .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .composer { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .composer input {
+    flex: 1; font: inherit; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 14px; }
+  .chips button { font-size: 13px; padding: 5px 10px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px; }
+  .step {
+    font-size: 12px; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted);
+  }
+  .step.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .step.done { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 7px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 650; border-bottom: none; }
+  .empty, .meta { padding: 14px; color: var(--muted); font-size: 13px; }
+  .events { padding: 10px 14px; margin: 0; list-style: none; font-size: 12px; color: var(--muted); max-height: 150px; overflow-y: auto; }
+  .events code { color: var(--ink); }
+  footer { padding: 4px 20px 24px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="restaurant">Voice AI Ordering Agent</h1>
+  <span class="badge" id="mode">loading…</span>
+  <span class="badge" id="providers"></span>
+  <span class="spacer"></span>
+  <button id="scripted">Run scripted call</button>
+  <button id="restart" class="primary">New call</button>
+</header>
+
+<main>
+  <section>
+    <h2>Call transcript <span id="latency" style="text-transform:none;letter-spacing:0"></span></h2>
+    <div id="log"></div>
+    <form class="composer" id="composer">
+      <input id="text" placeholder="Type what the caller says…" autocomplete="off" autofocus />
+      <button class="primary" type="submit">Send</button>
+    </form>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div style="display:grid;gap:16px">
+    <section>
+      <h2>Conversation state</h2>
+      <div class="flow" id="flow"></div>
+    </section>
+    <section>
+      <h2>Order</h2>
+      <div id="order"><p class="empty">Nothing ordered yet.</p></div>
+    </section>
+    <section>
+      <h2>Last turn events</h2>
+      <ul class="events" id="events"><li>—</li></ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Mock mode uses no telephony or speech APIs — the ordering logic, state machine, and
+  pricing are the same code a live Twilio call runs. Demo data only.
+</footer>
+
+<script>
+const STATES = [
+  ["greeting", "greeting"],
+  ["menu_navigation", "menu"],
+  ["item_customization", "customize"],
+  ["upsell", "upsell"],
+  ["order_confirmation", "confirm"],
+  ["closing", "close"],
+];
+const CHIPS = [
+  "What do you have?",
+  "I'd like a large pepperoni pizza",
+  "Add garlic knots",
+  "Extra cheese on that",
+  "What's my total?",
+  "That's all",
+  "No thanks",
+  "Yes, that's correct",
+];
+
+let sessionId = null;
+let seen = new Set();
+
+const el = (id) => document.getElementById(id);
+const money = (value) => `$${Number(value).toFixed(2)}`;
+
+async function api(path, body, method = "POST") {
+  const response = await fetch(path, {
+    method,
+    headers: { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`${path} → ${response.status}`);
+  return response.json();
+}
+
+function addTurn(role, text) {
+  const div = document.createElement("div");
+  div.className = `turn ${role}`;
+  div.innerHTML = `<span class="who">${role === "agent" ? "Agent" : "Caller"}</span>`;
+  div.appendChild(document.createTextNode(text));
+  el("log").appendChild(div);
+  el("log").scrollTop = el("log").scrollHeight;
+}
+
+function renderFlow(current) {
+  seen.add(current);
+  el("flow").innerHTML = "";
+  for (const [value, label] of STATES) {
+    const span = document.createElement("span");
+    span.className = "step" + (value === current ? " active" : seen.has(value) ? " done" : "");
+    span.textContent = label;
+    el("flow").appendChild(span);
+  }
+}
+
+function renderOrder(order) {
+  if (!order || !order.items.length) {
+    el("order").innerHTML = '<p class="empty">Nothing ordered yet.</p>';
+    return;
+  }
+  const rows = order.items.map((item) => {
+    const extras = [
+      ...item.options.filter((o) => o.name !== "size").map((o) => o.label),
+      ...item.modifiers.map((m) => m.name),
+    ];
+    const size = item.options.find((o) => o.name === "size");
+    const detail = extras.length ? `<br /><span class="meta" style="padding:0">${extras.join(", ")}</span>` : "";
+    const name = `${item.quantity} × ${size ? size.value.replace("_", " ") + " " : ""}${item.name}`;
+    return `<tr><td>${name}${detail}</td><td class="num">${money(item.line_total)}</td></tr>`;
+  });
+  el("order").innerHTML = `<table>
+    ${rows.join("")}
+    <tr><td>Subtotal</td><td class="num">${money(order.subtotal)}</td></tr>
+    <tr><td>Tax</td><td class="num">${money(order.tax)}</td></tr>
+    <tr class="total"><td>Total${order.order_id ? ` · ${order.order_id}` : ""}</td>
+        <td class="num">${money(order.total)}</td></tr>
+  </table>`;
+}
+
+function renderTurn(turn) {
+  addTurn("agent", turn.reply);
+  renderFlow(turn.state);
+  renderOrder(turn.order);
+  el("events").innerHTML =
+    (turn.events || []).map((event) => `<li><code>${event}</code></li>`).join("") || "<li>—</li>";
+  const latency = turn.latency_ms || {};
+  const parts = Object.entries(latency).map(([key, value]) => `${key.replace("_ms", "")} ${value}ms`);
+  el("latency").textContent = parts.length ? ` · ${parts.join(" · ")}` : "";
+  el("text").disabled = turn.ended;
+  if (turn.ended) addTurn("agent", "— call ended —");
+}
+
+async function startCall() {
+  el("log").innerHTML = "";
+  el("events").innerHTML = "<li>—</li>";
+  seen = new Set();
+  el("text").disabled = false;
+  const turn = await api("/chat/session", {});
+  sessionId = turn.session_id;
+  renderTurn(turn);
+}
+
+async function send(text) {
+  if (!text.trim() || !sessionId) return;
+  addTurn("caller", text);
+  el("text").value = "";
+  try {
+    renderTurn(await api("/chat/message", { session_id: sessionId, text }));
+  } catch (error) {
+    addTurn("agent", `[demo error: ${error.message}]`);
+  }
+}
+
+async function scriptedCall() {
+  const script = [
+    "Hi, can I get a large pepperoni pizza with extra cheese",
+    "and a cola please",
+    "a can is fine",
+    "that's all",
+    "sure, add that",
+    "yes that's right",
+  ];
+  await startCall();
+  for (const line of script) {
+    await new Promise((resolve) => setTimeout(resolve, 550));
+    await send(line);
+  }
+}
+
+el("composer").addEventListener("submit", (event) => {
+  event.preventDefault();
+  send(el("text").value);
+});
+el("restart").addEventListener("click", startCall);
+el("scripted").addEventListener("click", scriptedCall);
+
+for (const chip of CHIPS) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = chip;
+  button.addEventListener("click", () => send(chip));
+  el("chips").appendChild(button);
+}
+
+(async () => {
+  try {
+    const health = await api("/healthz", undefined, "GET");
+    el("restaurant").textContent = `${health.menu.restaurant} — ordering agent`;
+    el("mode").textContent = `${health.mode} mode`;
+    el("providers").textContent = `stt: ${health.providers.stt} · tts: ${health.providers.tts}`;
+  } catch (error) {
+    el("mode").textContent = "offline";
+  }
+  await startCall();
+})();
+</script>
+</body>
+</html>

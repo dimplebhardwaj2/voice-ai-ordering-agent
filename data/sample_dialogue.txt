@@ -1,0 +1,10 @@
+# Sample caller turns for: python -m app.cli --script data/sample_dialogue.txt
+# Synthetic demo dialogue — one caller utterance per line, '#' lines are ignored.
+what do you have
+I'd like a large pepperoni pizza with extra cheese
+and a cola please
+a can is fine
+actually add a caesar salad with balsamic
+that's all
+yes please add that
+yes that's correct

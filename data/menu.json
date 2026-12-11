@@ -1,0 +1,229 @@
+{
+  "$comment": "FULLY SYNTHETIC DEMO DATA. Nova Slice Pizzeria is a fictional restaurant invented for this template. No real business, menu, pricing, or customer information appears anywhere in this repository.",
+  "restaurant": {
+    "name": "Nova Slice Pizzeria",
+    "agent_name": "Nova",
+    "phone": "+1-555-0100",
+    "address": "1 Example Way, Springfield, Anytown",
+    "hours": "11am to 10pm, every day",
+    "currency": "USD",
+    "tax_rate": 0.0875,
+    "fulfillment": ["pickup", "delivery"],
+    "est_prep_minutes": 20
+  },
+  "categories": [
+    { "id": "pizzas", "name": "Pizzas", "aliases": ["pizza", "pizzas", "pies"] },
+    { "id": "sides", "name": "Sides", "aliases": ["side", "sides", "appetizers", "starters"] },
+    { "id": "salads", "name": "Salads", "aliases": ["salad", "salads", "greens"] },
+    { "id": "drinks", "name": "Drinks", "aliases": ["drink", "drinks", "beverages", "soda"] },
+    { "id": "desserts", "name": "Desserts", "aliases": ["dessert", "desserts", "sweets"] }
+  ],
+  "modifier_groups": {
+    "pizza_toppings": {
+      "name": "Toppings",
+      "max_selections": 4,
+      "modifiers": [
+        { "id": "extra_cheese", "name": "extra cheese", "price": 1.75, "aliases": ["extra cheese", "more cheese", "double cheese"] },
+        { "id": "mushrooms", "name": "mushrooms", "price": 1.5, "aliases": ["mushrooms", "mushroom"] },
+        { "id": "pepperoni_add", "name": "pepperoni", "price": 2.0, "aliases": ["extra pepperoni", "add pepperoni"] },
+        { "id": "olives", "name": "black olives", "price": 1.25, "aliases": ["olives", "black olives"] },
+        { "id": "jalapenos", "name": "jalapenos", "price": 1.0, "aliases": ["jalapenos", "jalapeno", "hot peppers"] },
+        { "id": "basil", "name": "fresh basil", "price": 0.75, "aliases": ["basil", "fresh basil"] },
+        { "id": "no_onions", "name": "no onions", "price": 0, "aliases": ["no onions", "without onions", "hold the onions", "no onion"] },
+        { "id": "no_cheese", "name": "no cheese", "price": 0, "aliases": ["no cheese", "without cheese", "hold the cheese"] },
+        { "id": "well_done", "name": "well done", "price": 0, "aliases": ["well done", "extra crispy", "cooked well"] }
+      ]
+    },
+    "salad_dressings": {
+      "name": "Dressing",
+      "max_selections": 1,
+      "modifiers": [
+        { "id": "ranch", "name": "ranch dressing", "price": 0, "aliases": ["ranch", "ranch dressing"] },
+        { "id": "balsamic", "name": "balsamic vinaigrette", "price": 0, "aliases": ["balsamic", "vinaigrette", "balsamic vinaigrette"] },
+        { "id": "caesar_dressing", "name": "caesar dressing", "price": 0, "aliases": ["caesar dressing"] },
+        { "id": "dressing_on_side", "name": "dressing on the side", "price": 0, "aliases": ["dressing on the side", "on the side"] }
+      ]
+    },
+    "dip_cups": {
+      "name": "Dipping sauce",
+      "max_selections": 2,
+      "modifiers": [
+        { "id": "marinara_cup", "name": "marinara cup", "price": 0.5, "aliases": ["marinara", "marinara cup", "tomato sauce"] },
+        { "id": "garlic_butter_cup", "name": "garlic butter cup", "price": 0.5, "aliases": ["garlic butter", "garlic dip"] },
+        { "id": "ranch_cup", "name": "ranch cup", "price": 0.5, "aliases": ["ranch cup", "ranch dip"] }
+      ]
+    }
+  },
+  "option_presets": {
+    "pizza_size": {
+      "name": "size",
+      "required": true,
+      "describe_as": "prefix",
+      "prompt": "What size would you like — small, medium, or large?",
+      "choices": [
+        { "value": "small", "label": "small 10 inch", "price_delta": 0, "aliases": ["small", "10 inch", "ten inch", "personal"] },
+        { "value": "medium", "label": "medium 14 inch", "price_delta": 3.0, "aliases": ["medium", "14 inch", "fourteen inch", "regular"] },
+        { "value": "large", "label": "large 18 inch", "price_delta": 6.0, "aliases": ["large", "18 inch", "eighteen inch", "big", "family size"] }
+      ]
+    },
+    "pizza_crust": {
+      "name": "crust",
+      "required": false,
+      "default": "classic",
+      "describe_as": "detail",
+      "prompt": "Classic, thin, or gluten-free crust?",
+      "choices": [
+        { "value": "classic", "label": "classic crust", "price_delta": 0, "quiet": true, "aliases": ["classic", "regular crust", "normal", "hand tossed"] },
+        { "value": "thin", "label": "thin crust", "price_delta": 0, "aliases": ["thin", "thin crust", "crispy crust"] },
+        { "value": "gluten_free", "label": "gluten-free crust", "price_delta": 2.5, "aliases": ["gluten free", "gluten-free", "gf crust"] }
+      ]
+    },
+    "drink_size": {
+      "name": "size",
+      "required": true,
+      "describe_as": "suffix",
+      "prompt": "Would you like that in a can or a two-liter bottle?",
+      "choices": [
+        { "value": "can", "label": "12 oz can", "price_delta": 0, "spoken": "in a can", "aliases": ["can", "12 ounce", "single", "small"] },
+        { "value": "two_liter", "label": "2 liter bottle", "price_delta": 2.0, "spoken": "as a two liter bottle", "aliases": ["two liter", "2 liter", "bottle", "large", "big"] }
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "pizza_margherita",
+      "name": "Margherita Pizza",
+      "short_name": "Margherita",
+      "category": "pizzas",
+      "base_price": 12.5,
+      "description": "San Marzano tomato, fresh mozzarella, and basil.",
+      "aliases": ["margherita", "margarita", "margherita pizza", "cheese pizza", "plain pizza"],
+      "tags": ["vegetarian", "popular"],
+      "option_preset_ids": ["pizza_size", "pizza_crust"],
+      "modifier_group_ids": ["pizza_toppings"],
+      "upsell_ids": ["side_garlic_knots", "drink_cola"]
+    },
+    {
+      "id": "pizza_pepperoni",
+      "name": "Pepperoni Pizza",
+      "short_name": "Pepperoni",
+      "category": "pizzas",
+      "base_price": 14.0,
+      "description": "Cup-and-char pepperoni over house red sauce.",
+      "aliases": ["pepperoni", "pepperoni pizza", "peperoni"],
+      "tags": ["popular"],
+      "option_preset_ids": ["pizza_size", "pizza_crust"],
+      "modifier_group_ids": ["pizza_toppings"],
+      "upsell_ids": ["side_garlic_knots", "drink_cola"]
+    },
+    {
+      "id": "pizza_veggie_supreme",
+      "name": "Veggie Supreme Pizza",
+      "short_name": "Veggie Supreme",
+      "category": "pizzas",
+      "base_price": 15.5,
+      "description": "Peppers, onions, mushrooms, olives, and roasted garlic.",
+      "aliases": ["veggie supreme", "veggie", "vegetable pizza", "veggie pizza", "supreme"],
+      "tags": ["vegetarian"],
+      "option_preset_ids": ["pizza_size", "pizza_crust"],
+      "modifier_group_ids": ["pizza_toppings"],
+      "upsell_ids": ["salad_caesar", "drink_lemonade"]
+    },
+    {
+      "id": "pizza_spicy_soppressata",
+      "name": "Spicy Soppressata Pizza",
+      "short_name": "Spicy Soppressata",
+      "category": "pizzas",
+      "base_price": 16.75,
+      "description": "Soppressata, hot honey, chili flake, and mozzarella.",
+      "aliases": ["spicy soppressata", "soppressata", "spicy pizza", "hot honey"],
+      "tags": ["spicy"],
+      "option_preset_ids": ["pizza_size", "pizza_crust"],
+      "modifier_group_ids": ["pizza_toppings"],
+      "upsell_ids": ["drink_cola", "dessert_tiramisu"]
+    },
+    {
+      "id": "side_garlic_knots",
+      "name": "Garlic Knots",
+      "short_name": "Garlic Knots",
+      "category": "sides",
+      "base_price": 6.0,
+      "description": "Six knots brushed with garlic butter and parmesan.",
+      "aliases": ["garlic knots", "knots", "garlic bread", "garlic rolls"],
+      "tags": ["vegetarian", "popular"],
+      "modifier_group_ids": ["dip_cups"],
+      "upsell_ids": ["drink_cola"]
+    },
+    {
+      "id": "side_wings",
+      "name": "Buffalo Wings",
+      "short_name": "Wings",
+      "category": "sides",
+      "base_price": 11.0,
+      "description": "Eight wings tossed in buffalo sauce.",
+      "aliases": ["wings", "buffalo wings", "chicken wings", "hot wings"],
+      "tags": ["spicy", "popular"],
+      "modifier_group_ids": ["dip_cups"],
+      "upsell_ids": ["drink_cola"]
+    },
+    {
+      "id": "salad_caesar",
+      "name": "Caesar Salad",
+      "short_name": "Caesar Salad",
+      "category": "salads",
+      "base_price": 8.5,
+      "description": "Romaine, focaccia croutons, and shaved parmesan.",
+      "aliases": ["caesar salad", "caesar", "salad"],
+      "tags": ["vegetarian"],
+      "modifier_group_ids": ["salad_dressings"],
+      "upsell_ids": ["drink_lemonade"]
+    },
+    {
+      "id": "drink_cola",
+      "name": "Cola",
+      "short_name": "Cola",
+      "category": "drinks",
+      "base_price": 2.5,
+      "description": "Classic cola, served cold.",
+      "aliases": ["cola", "coke", "soda", "pop", "soft drink"],
+      "tags": [],
+      "option_preset_ids": ["drink_size"],
+      "upsell_ids": []
+    },
+    {
+      "id": "drink_lemonade",
+      "name": "Lemonade",
+      "short_name": "Lemonade",
+      "category": "drinks",
+      "base_price": 3.0,
+      "description": "House-made lemonade, lightly sweetened.",
+      "aliases": ["lemonade", "lemon aid"],
+      "tags": [],
+      "option_preset_ids": ["drink_size"],
+      "upsell_ids": []
+    },
+    {
+      "id": "dessert_tiramisu",
+      "name": "Tiramisu",
+      "short_name": "Tiramisu",
+      "category": "desserts",
+      "base_price": 7.0,
+      "description": "Espresso-soaked ladyfingers with mascarpone cream.",
+      "aliases": ["tiramisu", "tirimisu", "dessert"],
+      "tags": ["vegetarian"],
+      "upsell_ids": []
+    },
+    {
+      "id": "dessert_cannoli",
+      "name": "Cannoli",
+      "short_name": "Cannoli",
+      "category": "desserts",
+      "base_price": 5.5,
+      "description": "Two shells filled with sweet ricotta and pistachio.",
+      "aliases": ["cannoli", "canoli", "cannolis"],
+      "tags": ["vegetarian"],
+      "upsell_ids": []
+    }
+  ],
+  "default_upsell_ids": ["side_garlic_knots", "drink_cola", "dessert_tiramisu"]
+}
